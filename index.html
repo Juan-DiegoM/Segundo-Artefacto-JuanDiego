@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Higiene del Sueño — Guía Interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a0e1a;
+    --deep: #111827;
+    --mid: #1e2d4a;
+    --accent: #3b82f6;
+    --moon: #f0c040;
+    --star: #e2e8f0;
+    --green: #22c55e;
+    --text: #cbd5e1;
+    --soft: #64748b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--night);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  .stars-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--del, 0s);
+    opacity: 0.6;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.4); }
+  }
+
+  /* Nav */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(59,130,246,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 40px;
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--moon);
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--soft);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--star);
+    background: rgba(59,130,246,0.15);
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 100px 40px 80px;
+  }
+  .moon-icon {
+    font-size: 5rem;
+    display: block;
+    margin: 0 auto 24px;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 18px;
+  }
+  .hero h1 span { color: var(--moon); }
+  .hero p {
+    max-width: 580px;
+    margin: 0 auto 40px;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--soft);
+    font-weight: 300;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(34,197,94,0.4);
+    color: var(--green);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(34,197,94,0.05);
+    margin-bottom: 24px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--moon));
+    z-index: 200;
+    transition: width 0.1s;
+    width: 0%;
+  }
+
+  /* Sections */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-title .icon { font-size: 1.6rem; }
+  .section-subtitle {
+    color: var(--soft);
+    font-size: 0.9rem;
+    margin-bottom: 40px;
+    padding-left: 50px;
+  }
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 40px 50px;
+  }
+
+  /* Risk cards */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .risk-card {
+    background: rgba(30,45,74,0.5);
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 16px;
+    padding: 24px 20px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .risk-card:hover {
+    background: rgba(59,130,246,0.1);
+    border-color: rgba(59,130,246,0.4);
+    transform: translateY(-4px);
+  }
+  .risk-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: var(--accent);
+    opacity: 0.5;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .risk-card h3 { color: #fff; font-size: 0.95rem; margin-bottom: 8px; }
+  .risk-card p { color: var(--soft); font-size: 0.82rem; line-height: 1.6; }
+
+  /* Did you know */
+  .facts-list {
+    display: grid;
+    gap: 16px;
+  }
+  .fact-item {
+    background: rgba(30,45,74,0.4);
+    border-left: 3px solid var(--moon);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    transition: all 0.3s;
+  }
+  .fact-item:hover {
+    background: rgba(240,192,64,0.06);
+    border-left-color: var(--green);
+  }
+  .fact-item p { font-size: 0.92rem; line-height: 1.7; color: var(--text); }
+  .fact-item strong { color: #fff; }
+
+  /* Sleep phases */
+  .phases {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .phase {
+    flex: 1;
+    min-width: 130px;
+    background: rgba(30,45,74,0.5);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .phase:hover { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+  .phase-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+  .phase h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; }
+  .phase p { font-size: 0.8rem; color: var(--soft); }
+
+  /* Tips tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--soft);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(59,130,246,0.15);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: grid; gap: 12px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(30,45,74,0.4);
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.25s;
+  }
+  .tip-item:hover { background: rgba(30,45,74,0.7); border-color: rgba(59,130,246,0.2); }
+  .tip-emoji { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .tip-text { font-size: 0.9rem; line-height: 1.65; color: var(--text); }
+  .tip-text strong { color: #fff; }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: rgba(30,45,74,0.5);
+    border-radius: 16px;
+    padding: 28px 22px;
+    text-align: center;
+    border: 1px solid rgba(59,130,246,0.1);
+    transition: all 0.3s;
+  }
+  .stat-card:hover { transform: scale(1.02); border-color: rgba(59,130,246,0.35); }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--moon);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 0.82rem; color: var(--soft); line-height: 1.5; }
+
+  /* SOS box */
+  .sos-box {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(30,45,74,0.5));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 20px;
+    padding: 36px;
+    text-align: center;
+    margin-top: 24px;
+  }
+  .sos-box h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #fff; margin-bottom: 12px; }
+  .sos-box p { font-size: 0.95rem; color: var(--text); line-height: 1.7; max-width: 540px; margin: 0 auto; }
+
+  /* Interactive sleep meter */
+  .sleep-meter {
+    background: rgba(30,45,74,0.5);
+    border-radius: 20px;
+    padding: 32px;
+    border: 1px solid rgba(59,130,246,0.15);
+    margin-bottom: 32px;
+  }
+  .sleep-meter h3 { font-family: 'Playfair Display', serif; color: #fff; margin-bottom: 6px; font-size: 1.2rem; }
+  .sleep-meter p { color: var(--soft); font-size: 0.85rem; margin-bottom: 24px; }
+  .slider-wrap { position: relative; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(59,130,246,0.2);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--moon);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(240,192,64,0.5);
+    transition: box-shadow 0.2s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { box-shadow: 0 0 20px rgba(240,192,64,0.8); }
+  .meter-result {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    transition: all 0.3s;
+  }
+
+  /* Checklist */
+  .checklist {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: rgba(30,45,74,0.4);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+  .check-item:hover { background: rgba(30,45,74,0.7); }
+  .check-item.done { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--soft);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+  }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); }
+  .check-label { font-size: 0.88rem; color: var(--text); }
+  .check-item.done .check-label { color: var(--soft); text-decoration: line-through; }
+  .check-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .check-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .check-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .check-pct { font-size: 0.8rem; color: var(--soft); white-space: nowrap; }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 40px 40px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 40px;
+  }
+  .author-card {
+    display: inline-block;
+    background: rgba(30,45,74,0.6);
+    border: 1px solid rgba(240,192,64,0.25);
+    border-radius: 16px;
+    padding: 28px 40px;
+    margin-bottom: 24px;
+  }
+  .author-card .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--soft); margin-bottom: 8px; }
+  .author-card .name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--moon);
+    font-style: italic;
+  }
+  .author-card .role { font-size: 0.82rem; color: var(--soft); margin-top: 6px; }
+  footer .credit { font-size: 0.75rem; color: var(--soft); opacity: 0.5; }
+
+  /* Scroll animations */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    nav { padding: 12px 20px; }
+    .nav-links { display: none; }
+    .section { padding: 40px 20px; }
+    .tabs { flex-direction: column; }
+    .hero { padding: 70px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Stars -->
+<div class="stars-bg" id="stars"></div>
+
+<!-- Nav -->
+<nav>
+  <span class="nav-brand">🌙 Higiene del Sueño</span>
+  <ul class="nav-links">
+    <li><a href="#intro" onclick="scrollTo('intro',this)">Intro</a></li>
+    <li><a href="#sabias" onclick="scrollTo('sabias',this)">¿Sabías?</a></li>
+    <li><a href="#consejos" onclick="scrollTo('consejos',this)">Consejos</a></li>
+    <li><a href="#checklist" onclick="scrollTo('checklist',this)">Checklist</a></li>
+    <li><a href="#recuerda" onclick="scrollTo('recuerda',this)">Recuerda</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <span class="hero-badge">Guía de Prevención · Fraternidad-Muprespa</span>
+  <span class="moon-icon">🌙</span>
+  <h1>Higiene del<br><span>Sueño</span></h1>
+  <p>Una guía completa para entender, mejorar y proteger la calidad de tu descanso. Porque dormir bien no es un lujo — es una necesidad vital.</p>
+</div>
+
+<!-- INTRO -->
+<div class="section reveal" id="intro">
+  <h2 class="section-title"><span class="icon">💤</span> Introducción</h2>
+  <div class="divider"></div>
+  <p style="line-height:1.85; color:var(--text); margin-bottom:28px; font-size:0.95rem;">
+    El ser humano necesita dormir y esto sucederá de forma natural aunque la persona no quiera. Sin embargo, <strong style="color:#fff">no se trata solo de dormir</strong>: es necesario hacerlo un número suficiente de horas y que el sueño sea de calidad, es decir, que sea reparador y permita restaurar el organismo para afrontar la posterior etapa de vigilia.
+  </p>
+
+  <!-- Sleep meter interactivo -->
+  <div class="sleep-meter">
+    <h3>¿Cuántas horas duermes por noche?</h3>
+    <p>Ajusta el control para ver cómo te afecta tu tiempo de sueño</p>
+    <div class="slider-wrap">
+      <input type="range" min="3" max="11" value="7" id="sleepSlider" oninput="updateMeter(this.value)">
+    </div>
+    <div id="meterResult" class="meter-result"></div>
+  </div>
+
+  <h3 style="color:#fff; margin-bottom:20px; font-size:1rem; letter-spacing:0.04em; text-transform:uppercase;">Cuando dormimos poco, aumenta el riesgo de:</h3>
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-num">01</div>
+      <h3>Accidentes</h3>
+      <p>Dormir menos de 6 horas triplica la probabilidad de sufrir un accidente al conducir.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-num">02</div>
+      <h3>Gripe frecuente</h3>
+      <p>Por debajo de 7 horas (según la OMS), el sistema inmunitario se debilita notablemente.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-num">03</div>
+      <h3>Trastornos psicológicos</h3>
+      <p>Ansiedad, cambios de humor, irritabilidad, tristeza y aumento del estrés.</p>
+    </div>
+    <div class="risk-card">
+      <div class="risk-num">04</div>
+      <h3>Problemas cognitivos</h3>
+      <p>Dificultad de concentración, menor retención de información y lentitud de reflejos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SABÍAS QUÉ -->
+<div class="section reveal" id="sabias">
+  <h2 class="section-title"><span class="icon">💡</span> ¿Sabías qué?</h2>
+  <div class="divider"></div>
+  <div class="facts-list" style="margin-bottom:40px;">
+    <div class="fact-item">
+      <p>Durante la noche se producen distintos <strong>procesos bioquímicos fundamentales</strong>. Si se altera la cantidad y calidad del descanso, se producen alteraciones que causan un elevado malestar psíquico y físico.</p>
+    </div>
+    <div class="fact-item">
+      <p>Los trastornos del sueño tienen dos orígenes: <strong>factores externos</strong> (cambios de horario, ruido, temperatura) o <strong>factores internos</strong> del propio individuo (estrés, hábitos inadecuados, consumo de excitantes).</p>
+    </div>
+    <div class="fact-item">
+      <p><strong>La melatonina</strong> es la hormona que regula nuestro reloj biológico. Se genera en ausencia de luz, informando al cerebro que es hora de dormir. La exposición solar matutina ayuda a normalizar su producción.</p>
+    </div>
+    <div class="fact-item">
+      <p><strong>El descanso elimina "basura" neuronal.</strong> Los productos de la actividad neuronal acumulados durante la vigilia se limpian al dormir. La cama es literalmente nuestro taller de reparación y memorización.</p>
+    </div>
+    <div class="fact-item">
+      <p>La capacidad de dormirse en cualquier momento del día se pierde aproximadamente a los <strong>25 años</strong>. Los periodos de sueño varían con la edad desde la infancia.</p>
+    </div>
+  </div>
+
+  <h3 style="color:#fff; font-family:'Playfair Display',serif; font-size:1.2rem; margin-bottom:20px;">Las fases del sueño</h3>
+  <div class="phases">
+    <div class="phase">
+      <span class="phase-icon">😴</span>
+      <h4>Fase 1</h4>
+      <p>Somnolencia inicial</p>
+    </div>
+    <div class="phase">
+      <span class="phase-icon">🌥️</span>
+      <h4>Fase 2</h4>
+      <p>Sueño ligero</p>
+    </div>
+    <div class="phase">
+      <span class="phase-icon">🌑</span>
+      <h4>Fases 3-4</h4>
+      <p>Sueño profundo y reparador</p>
+    </div>
+    <div class="phase">
+      <span class="phase-icon">👁️</span>
+      <h4>Fase REM</h4>
+      <p>Movimientos oculares rápidos</p>
+    </div>
+  </div>
+  <p style="font-size:0.82rem; color:var(--soft); margin-top:14px; text-align:center;">Estos ciclos se repiten de forma cíclica a lo largo de toda la noche.</p>
+</div>
+
+<!-- CONSEJOS -->
+<div class="section reveal" id="consejos">
+  <h2 class="section-title"><span class="icon">✨</span> Consejos Prácticos</h2>
+  <div class="divider"></div>
+  <p style="color:var(--soft); font-size:0.9rem; margin-bottom:28px;">Las técnicas de higiene del sueño son hábitos de conducta que facilitan el inicio y mantenimiento del sueño.</p>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab(event,'diurnos')">☀️ Hábitos Diurnos</button>
+    <button class="tab-btn" onclick="openTab(event,'nocturnos')">🌙 Hábitos Nocturnos</button>
+  </div>
+  <div id="diurnos" class="tab-content active">
+    <div class="tip-item"><span class="tip-emoji">⏰</span><div class="tip-text"><strong>Rutina constante:</strong> Levántate y acuéstate siempre a la misma hora, incluso en fines de semana. Aunque no hayas dormido bien, mantén el horario de levantarte.</div></div>
+    <div class="tip-item"><span class="tip-emoji">☀️</span><div class="tip-text"><strong>Exposición solar matutina:</strong> Por las mañanas, exponte a luz intensa, preferiblemente solar. Esto normaliza la secreción de melatonina y regula tu reloj biológico.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🛌</span><div class="tip-text"><strong>Siesta breve:</strong> Una siesta de <strong>15-20 minutos</strong> es muy beneficiosa y favorece la relajación diurna sin interferir con el sueño nocturno.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🏃</span><div class="tip-text"><strong>Ejercicio regular:</strong> Practica actividad física con regularidad, pero evítala en las <strong>3 horas previas</strong> a la hora de dormir.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🚫☕</span><div class="tip-text"><strong>Evita excitantes:</strong> Reduce o elimina café, té, alcohol y tabaco, especialmente por la tarde y al final del día.</div></div>
+    <div class="tip-item"><span class="tip-emoji">👥</span><div class="tip-text"><strong>Relaciones sociales:</strong> Mantén vínculos sociales satisfactorios que mejoren tu estado de ánimo y proporcionen distracción saludable.</div></div>
+  </div>
+  <div id="nocturnos" class="tab-content">
+    <div class="tip-item"><span class="tip-emoji">🍽️</span><div class="tip-text"><strong>Alimentación adecuada:</strong> No te vayas a la cama con hambre, sed ni después de comer en exceso. Evita acostarte durante la digestión.</div></div>
+    <div class="tip-item"><span class="tip-emoji">💧</span><div class="tip-text"><strong>Reduce líquidos:</strong> Disminuye la ingesta de líquidos al menos <strong>una hora antes</strong> de acostarte para evitar interrupciones en el sueño.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🌡️</span><div class="tip-text"><strong>Entorno ideal:</strong> Mantén condiciones ambientales óptimas: temperatura fresca, silencio, oscuridad. Un buen colchón y almohada son fundamentales.</div></div>
+    <div class="tip-item"><span class="tip-emoji">📖</span><div class="tip-text"><strong>Ritual relajante:</strong> Antes de dormir, crea tu propio ritual: leer, música tranquila, ducha. Evita pantallas, internet y chats en las horas previas.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🛏️</span><div class="tip-text"><strong>La cama es para dormir:</strong> Evita ver TV, comer o trabajar en la cama. Asociar la cama solo con el sueño mejora la calidad del descanso.</div></div>
+    <div class="tip-item"><span class="tip-emoji">🧘</span><div class="tip-text"><strong>Sin preocupaciones:</strong> Evita llevarte los problemas a la cama. No te impongas dormir: la obligación genera ansiedad, y la ansiedad es contraria al sueño.</div></div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section reveal" id="checklist">
+  <h2 class="section-title"><span class="icon">✅</span> Tu Checklist Nocturno</h2>
+  <div class="divider"></div>
+  <p style="color:var(--soft); font-size:0.9rem; margin-bottom:24px;">Marca los hábitos que ya estás aplicando esta noche:</p>
+  <div class="checklist" id="checklistItems"></div>
+  <div class="check-progress" style="margin-top:20px;">
+    <div class="check-bar-bg"><div class="check-bar-fill" id="checkFill" style="width:0%"></div></div>
+    <span class="check-pct" id="checkPct">0 / 8 hábitos</span>
+  </div>
+</div>
+
+<!-- RECUERDA -->
+<div class="section reveal" id="recuerda">
+  <h2 class="section-title"><span class="icon">📌</span> Es importante recordar que…</h2>
+  <div class="divider"></div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">90%</div>
+      <div class="stat-label">de los adultos necesita entre <strong>7 y 8 horas</strong> de sueño por noche</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5%</div>
+      <div class="stat-label">de la población son <strong>"dormidores cortos"</strong> — les basta con 5–6 horas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">25%</div>
+      <div class="stat-label">es el máximo de sueño que se puede <strong>recuperar</strong> de la semana anterior</div>
+    </div>
+  </div>
+  <div class="facts-list">
+    <div class="fact-item">
+      <p><strong>Las ojeras son señal de falta de sueño.</strong> No las atribuyas a la genética o la edad: son el indicador más claro de que no has descansado lo suficiente.</p>
+    </div>
+    <div class="fact-item">
+      <p><strong>El sueño no se puede recuperar.</strong> Como el tiempo, si se malgasta, no vuelve. Solo se recupera hasta un 25% de lo perdido durante la semana.</p>
+    </div>
+    <div class="fact-item">
+      <p><strong>Al dormir se queman más grasas.</strong> La falta de sueño también afecta el procesamiento de la glucosa, lo que puede derivar en altos niveles de azúcar y favorecer la diabetes o el aumento de peso.</p>
+    </div>
+    <div class="fact-item">
+      <p><strong>Despertar sin alarma los fines de semana</strong> es señal de una buena higiene del sueño. Las personas que necesitan posponerla son quienes duermen menos de lo necesario.</p>
+    </div>
+  </div>
+  <div class="sos-box" style="margin-top:32px;">
+    <h3>¿No puedes dormir? 🌙</h3>
+    <p>No te angusties. Levántate de la cama, haz algo relajante, monótono y aburrido, y no regreses hasta sentirte somnoliento. La ansiedad por dormir es el mayor obstáculo para conciliar el sueño.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="author-card">
+    <div class="label">Guía interactiva elaborada por</div>
+    <div class="name">Juan Diego Martinez</div>
+
+  </div>
+  <br>
+  <p class="credit">Basado en la guía oficial de Fraternidad-Muprespa · Mutua Colaboradora con la Seguridad Social, 275 · fraternidad.com</p>
+</footer>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-dot';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --dur:${(Math.random()*3+2).toFixed(1)}s;
+      --del:${(Math.random()*4).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const el = document.documentElement;
+    const pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.08 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Scroll nav
+  function scrollTo(id, el) {
+    event.preventDefault();
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Tabs
+  function openTab(e, id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    e.target.classList.add('active');
+  }
+
+  // Sleep meter
+  function updateMeter(val) {
+    val = parseInt(val);
+    const el = document.getElementById('meterResult');
+    const track = document.querySelector('input[type=range]');
+    const pct = ((val - 3) / (11 - 3)) * 100;
+
+    let msg, bg, border;
+    if (val <= 5) {
+      msg = `<strong style="color:#ef4444">⚠️ ${val} horas — Insuficiente</strong><br>Estás muy por debajo del mínimo recomendado. Triplicarás la probabilidad de accidentes y el sistema inmunitario se verá comprometido. Prioriza el descanso urgentemente.`;
+      bg = 'rgba(239,68,68,0.08)'; border = '1px solid rgba(239,68,68,0.3)';
+    } else if (val === 6) {
+      msg = `<strong style="color:#f97316">⚠️ ${val} horas — Por debajo del mínimo</strong><br>La OMS recomienda al menos 7 horas. Puedes experimentar mayor irritabilidad, fatiga y menor capacidad cognitiva.`;
+      bg = 'rgba(249,115,22,0.08)'; border = '1px solid rgba(249,115,22,0.3)';
+    } else if (val <= 8) {
+      msg = `<strong style="color:#22c55e">✅ ${val} horas — ¡Zona óptima!</strong><br>Estás en el rango recomendado para el 90% de los adultos. Tu sistema inmunitario, concentración y estado emocional se benefician enormemente de este descanso.`;
+      bg = 'rgba(34,197,94,0.08)'; border = '1px solid rgba(34,197,94,0.3)';
+    } else if (val <= 9) {
+      msg = `<strong style="color:#3b82f6">ℹ️ ${val} horas — Bueno para algunos</strong><br>Puede ser adecuado para "dormidores largos". Si te sientes descansado y activo, es probable que tu cuerpo necesite algo más de descanso.`;
+      bg = 'rgba(59,130,246,0.08)'; border = '1px solid rgba(59,130,246,0.3)';
+    } else {
+      msg = `<strong style="color:#a855f7">💤 ${val} horas — Dormidor largo</strong><br>Solo el 5% de la población requiere 10 horas o más. Si siempre necesitas tanto, podría merecer una evaluación médica para descartar trastornos del sueño.`;
+      bg = 'rgba(168,85,247,0.08)'; border = '1px solid rgba(168,85,247,0.3)';
+    }
+
+    el.style.background = bg;
+    el.style.border = border;
+    el.innerHTML = msg;
+    track.style.background = `linear-gradient(90deg, var(--moon) ${pct}%, rgba(59,130,246,0.2) ${pct}%)`;
+  }
+  updateMeter(7);
+
+  // Checklist
+  const habits = [
+    "Tengo un horario fijo para dormir y despertar",
+    "Me expuse a luz natural esta mañana",
+    "Hice ejercicio (pero no en las últimas 3 horas)",
+    "Evité café y excitantes por la tarde",
+    "Apagué pantallas 30 minutos antes de acostarme",
+    "La habitación está en temperatura y silencio adecuados",
+    "Cené ligero y no tengo hambre ni exceso de comida",
+    "Realicé alguna actividad relajante antes de dormir"
+  ];
+  const list = document.getElementById('checklistItems');
+  habits.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.innerHTML = `<div class="check-box" id="cb${i}"></div><span class="check-label">${h}</span>`;
+    div.onclick = () => {
+      div.classList.toggle('done');
+      document.getElementById(`cb${i}`).textContent = div.classList.contains('done') ? '✓' : '';
+      updateCheckProgress();
+    };
+    list.appendChild(div);
+  });
+  function updateCheckProgress() {
+    const done = document.querySelectorAll('.check-item.done').length;
+    const pct = (done / habits.length) * 100;
+    document.getElementById('checkFill').style.width = pct + '%';
+    document.getElementById('checkPct').textContent = `${done} / ${habits.length} hábitos`;
+  }
+</script>
+</body>
+</html>
